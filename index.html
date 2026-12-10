@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz Famili 100 – Barisan dan Deret Aritmetika</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#020a2e;color:#fff;font-family:"Trebuchet MS","Segoe UI",sans-serif;font-weight:700;display:grid;place-items:center;min-height:100vh;overflow:hidden}
+#stage{width:min(100vw,177.78vh);height:min(56.25vw,100vh);font-size:min(1.25vw,2.22vh);position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 110%,#1668ff,#0a1f8f 45%,#030b38 80%)}
+.beam{position:absolute;top:-10%;width:12em;height:110%;background:linear-gradient(#fff5,transparent 80%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);transform-origin:top;animation:sw 6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes sw{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.led{position:absolute;left:0;right:0;height:.7em;background:radial-gradient(circle,#ffd60a 35%,transparent 40%) 0 0/1.6em .7em;animation:led .6s steps(2) infinite}
+@keyframes led{to{background-position:1.6em 0}}
+.screen{position:absolute;inset:1em;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1em;text-align:center}
+.screen.on{display:flex}
+h1{font:900 6em/1 "Arial Black",Impact,sans-serif;color:#ffd60a;text-shadow:0 .07em #d90429,0 0 .5em #3af;animation:pop 1s}
+@keyframes pop{from{transform:scale(0) rotate(-12deg)}70%{transform:scale(1.1)}}
+button,input,select{font:inherit;border-radius:.6em;border:.15em solid #fff;padding:.4em .9em}
+button{background:#d90429;color:#fff;cursor:pointer;box-shadow:0 .25em #0006}
+button:hover{filter:brightness(1.2)}button:disabled{opacity:.35;cursor:default}
+button.y{background:#ffd60a;color:#06124f}button.g{background:#0a9d58}
+input,select{background:#fff;color:#06124f}
+.big{font-size:2em}
+.kids{font-size:4em}.kids span{display:inline-block;animation:bob 1s ease-in-out infinite alternate}.kids span:nth-child(even){animation-delay:.5s}
+@keyframes bob{to{transform:translateY(-.2em)}}
+#game{justify-content:space-between;gap:.5em}
+.row{display:flex;gap:.6em;justify-content:center;align-items:center;flex-wrap:wrap}
+.top{width:100%;display:grid;grid-template-columns:14em 1fr 14em;gap:1em;margin-top:.5em}
+.podium{background:linear-gradient(#1b4dff,#07145c);border:.2em solid #7df;border-radius:.8em .8em 2em 2em;padding:.4em}
+.podium.act{border-color:#ffd60a;box-shadow:0 0 1.5em #ffd60a}
+.podium b{display:block;font:900 3em "Arial Black",sans-serif;color:#ffd60a}
+.x{color:#fff3;font-size:1.8em}.x i{font-style:normal}.x i.on{color:#ff1f3d;text-shadow:0 0 .3em #f00}
+#q{background:#fff;color:#06124f;border-radius:1em;padding:.5em 1em;font-size:1.25em;align-self:center;border:.25em solid #ffd60a}
+#board{width:70%;background:#020828;border:.4em solid #ffd60a;border-radius:1.5em;padding:.7em;display:grid;gap:.45em;box-shadow:0 0 2em #39f}
+.ans{height:2.5em;font-size:1.25em;background:linear-gradient(#2f7bff,#0b2ba8);display:flex;justify-content:space-between;align-items:center;box-shadow:none}
+.ans.open{background:linear-gradient(#fff,#cfe0ff);color:#06124f;animation:flip .6s}
+.ans.miss{background:#555d7a;animation:flip .6s}
+@keyframes flip{0%{transform:rotateX(90deg)}}
+#timer{font:900 2.2em "Arial Black",sans-serif;min-width:2.5em;color:#ffd60a}
+#msg{min-height:1.4em;font-size:1.15em}
+#bigx{position:absolute;inset:0;display:none;place-items:center;font:900 22em "Arial Black",sans-serif;color:#ff1f3d;text-shadow:0 0 .1em #fff;pointer-events:none;z-index:5}
+.bars{display:flex;gap:4em;align-items:flex-end;height:14em}
+.bar{width:9em;background:linear-gradient(#ffd60a,#d90429);border-radius:.5em .5em 0 0;transition:height 1.5s;height:0}
+.bar+span{display:block}
+.conf{position:absolute;top:-1em;width:.7em;height:1.1em;animation:fall linear forwards;z-index:4}
+@keyframes fall{to{transform:translateY(60em) rotate(900deg)}}
+@media (prefers-reduced-motion:reduce){.beam,.led,.kids span{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+<div class="beam" style="left:5%"></div><div class="beam" style="right:5%;animation-delay:-3s"></div>
+<div class="led" style="top:0"></div><div class="led" style="bottom:0"></div>
+
+<section class="screen on" id="intro">
+<h1>QUIZ FAMILI 100</h1>
+<div class="big">Tantangan Barisan dan Deret Aritmetika</div>
+<div class="kids"><span>👩🏻‍🎓</span><span>👨🏽‍🔧</span><span>👩🏽‍💻</span><span>👨🏻‍🍳</span><span>🧕🏽</span><span>👨🏽‍🎓</span></div>
+<button class="y big" onclick="sfx('bell');sfx('clap');show('setup')">MULAI BERMAIN</button>
+<div>Matematika Kelas X · SMKN 32 Jakarta · Penyusun: Marjuki</div>
+</section>
+
+<section class="screen" id="setup">
+<h1 style="font-size:3.5em">Siapa yang bertanding?</h1>
+<label>Tim A <input id="n0" maxlength="18" value="Tim A"></label>
+<label>Tim B <input id="n1" maxlength="18" value="Tim B"></label>
+<label>Tingkat <select id="lv"><option value="0">Semua level (10 ronde)</option><option value="1">Level 1: Mudah (×1)</option><option value="2">Level 2: Sedang (×2)</option><option value="3">Level 3: Sulit (×3)</option></select></label>
+<button class="y big" onclick="start()">Mulai pertandingan</button>
+</section>
+
+<section class="screen" id="game">
+<div class="top">
+<div class="podium" id="p0"><div id="t0"></div><b id="s0">0</b><div class="x" id="x0"></div></div>
+<div class="row" style="flex-direction:column"><div id="info"></div><div id="q"></div></div>
+<div class="podium" id="p1"><div id="t1"></div><b id="s1">0</b><div class="x" id="x1"></div></div>
+</div>
+<div id="board"></div>
+<div id="msg" aria-live="polite"></div>
+<div class="row">
+<button class="y" id="a0" onclick="pick(0)">TIM A</button>
+<span id="timer">20</span>
+<input id="in" placeholder="Ketik jawaban, lalu Enter" autocomplete="off">
+<button id="send" onclick="check()">Jawab</button>
+<button class="y" id="a1" onclick="pick(1)">TIM B</button>
+</div>
+<div class="row">
+<button class="g" id="benar" onclick="benar()">✔ BENAR</button>
+<button id="salah" onclick="salah('Dinyatakan salah.')">✖ SALAH</button>
+<button class="y" id="steal" onclick="save();toSteal()">STEAL POINT</button>
+<button id="pause" onclick="paused=!paused;this.textContent=paused?'▶ Lanjut':'⏸ Jeda'">⏸ Jeda</button>
+<button id="undo" onclick="undo()">↶ Batalkan</button>
+<button class="g" id="next" onclick="next()">PERTANYAAN BERIKUTNYA ▶</button>
+<button onclick="reset()">⟲ ULANGI PERMAINAN</button>
+</div>
+</section>
+
+<section class="screen" id="end">
+<h1 id="win" style="font-size:3.5em"></h1>
+<div class="kids"><span>👩🏻‍🎓</span><span>🏆</span><span>👨🏽‍🎓</span></div>
+<div class="bars"><div><b id="e0"></b><div class="bar" id="b0"></div><span id="m0"></span></div><div><b id="e1"></b><div class="bar" id="b1"></div><span id="m1"></span></div></div>
+<div class="big">“Matematika Lebih Seru Jika Dipelajari Bersama!”</div>
+<button class="y" onclick="reset()">ULANGI PERMAINAN</button>
+</section>
+<div id="bigx">✖</div>
+</div>
+
+<script>
+// [level, soal, [teks jawaban, pola regex ATAU angka]] — urut dari poin tertinggi
+const R=[
+[1,"Sebutkan kata kunci dalam PENGERTIAN barisan aritmetika!",[["Barisan / urutan bilangan",/baris|urutan|bilangan|deretan angka/],["Selisih (beda) antarsuku",/selisih|beda/],["Tetap / konstan",/tetap|konstan|sama/],["Dua suku yang berurutan",/berurutan|berdekatan/],["Memiliki pola / aturan",/pola|teratur|aturan/]]],
+[1,"Sebutkan CIRI-CIRI barisan aritmetika!",[["Bedanya selalu tetap",/tetap|konstan|sama/],["Suku berikutnya = suku sebelumnya + beda",/tambah|jumlah/],["b = Uₙ − Uₙ₋₁",/sebelum|u ?n ?-|u2 ?- ?u1|kurang/],["Bisa naik atau turun",/naik|turun/],["Grafiknya linear (titik-titik segaris)",/linea|garis|lurus/]]],
+[1,"Tentukan BEDA barisan!<br>A) 2, 5, 8 · B) 20, 15, 10 · C) 4, 11, 18<br>D) 10, 12, 14 · E) 1; 1,5; 2",[["A) b = 3",3],["B) b = −5",-5],["C) b = 7",7],["D) b = 2",2],["E) b = 0,5",.5]]],
+[1,"Tentukan SUKU PERTAMA!<br>A) 7, 10, 13 · B) −4, 0, 4 · C) 30, 25, 20<br>D) U₃ = 15, b = 3 · E) U₅ = 40, b = 6",[["A) a = 7",7],["B) a = −4",-4],["C) a = 30",30],["D) a = 9",9],["E) a = 16",16]]],
+[2,"Sebutkan hal yang harus diketahui untuk menentukan SUKU KE-n barisan aritmetika!",[["Suku pertama (a)",/pertama|awal|^a$|u ?1$/],["Beda (b atau d)",/beda|selisih|^b$|^d$/],["Nomor suku (n)",/nomor|urutan|^n$|suku ke/],["Rumus Uₙ = a + (n−1)b",/rumus|\(n ?- ?1\)/],["Pola pertambahan",/pola|tambah/]]],
+[2,"Hitung SUKU KE-10!<br>A) 3, 7, 11 · B) 5, 8, 11 · C) 2, 8, 14<br>D) 50, 47, 44 · E) −10, −8, −6",[["A) U₁₀ = 39",39],["B) U₁₀ = 32",32],["C) U₁₀ = 56",56],["D) U₁₀ = 23",23],["E) U₁₀ = 8",8]]],
+[2,"Sebutkan unsur dalam menentukan JUMLAH n SUKU PERTAMA: Sₙ = n/2 (a + Uₙ)!",[["Sₙ: jumlah n suku pertama",/jumlah|^sn$/],["n: banyak suku",/banyak|^n$/],["a: suku pertama",/pertama|awal|^a$/],["b: beda",/beda|selisih|^b$/],["Uₙ: suku terakhir",/akhir|^un$|suku ke/]]],
+[3,"Hitung JUMLAH 10 SUKU PERTAMA!<br>A) 2, 4, 6 · B) 1, 2, 3 · C) 3, 7, 11<br>D) 5, 8, 11 · E) 100, 95, 90",[["A) S₁₀ = 110",110],["B) S₁₀ = 55",55],["C) S₁₀ = 210",210],["D) S₁₀ = 185",185],["E) S₁₀ = 775",775]]],
+[3,"Masalah BARISAN: A) kursi baris 1 = 12, tambah 3, baris ke-8? B) gaji Rp3 juta, naik Rp200 ribu/tahun, tahun ke-6? C) bengkel 20 unit, tambah 5/hari, hari ke-12? D) tinggi anak tangga 20 cm, tambah 18 cm, anak tangga ke-5? E) tabung Rp10.000, naik Rp5.000/hari, hari ke-15?",[["A) 33 kursi",33],["B) Rp4.000.000",4000000],["C) 75 unit",75],["D) 92 cm",92],["E) Rp80.000",80000]]],
+[3,"TOTAL (deret): A) kursi 8 baris, mulai 12, tambah 3. B) tabungan 10 hari, mulai Rp10.000, naik Rp5.000. C) produksi 12 hari, mulai 20, tambah 5. D) gaji 6 bulan, mulai Rp2 juta, naik Rp100 ribu/bulan. E) pipa 10 lapis, teratas 5, tiap lapis di bawahnya tambah 1.",[["A) 180 kursi",180],["B) Rp325.000",325000],["C) 570 unit",570],["D) Rp13.500.000",13500000],["E) 95 pipa",95]]]];
+const P=[30,25,20,15,10],$=i=>document.getElementById(i);
+let Q,r,sc,names,open,strike,turn,phase,pot,time=20,paused=false,picking=false,hist=[],AC;
+
+function tone(f,d,type='square',delay=0,vol=.12){
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;
+ o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+function sfx(k){
+ if(k=='bell'){tone(1320,.8,'sine');tone(1760,.8,'sine',.1)}
+ if(k=='ok')[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',i*.09,.2));
+ if(k=='no'){tone(130,.7,'sawtooth',0,.25);tone(123,.7,'sawtooth')}
+ if(k=='clap')for(let i=0;i<70;i++)tone(900+Math.random()*3000,.03,'square',Math.random()*1.6,.04);
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==id))}
+function start(){
+ names=[0,1].map(i=>$('n'+i).value.trim()||'Tim '+'AB'[i]);
+ const l=+$('lv').value;Q=R.filter(q=>!l||q[0]==l);r=0;sc=[0,0];show('game');round();
+}
+function round(){
+ open=[0,0,0,0,0];strike=[0,0];turn=-1;phase='pick';pot=0;hist=[];time=20;paused=picking=false;
+ $('pause').textContent='⏸ Jeda';
+ say('Rebutan! Tekan tombol tim yang berhak menjawab lebih dulu.');sfx('bell');draw();
+}
+function say(t){$('msg').textContent=t}
+function draw(){
+ const q=Q[r],live=phase=='play'||phase=='steal';
+ $('info').textContent=`Ronde ${r+1} dari ${Q.length} · Level ${q[0]} (poin ×${q[0]})`;
+ $('q').innerHTML=q[1];
+ $('board').innerHTML=q[2].map((a,i)=>`<button class="ans ${open[i]==1?'open':open[i]==2?'miss':''}" onclick="box(${i})"><span>${i+1}. ${open[i]?a[0]:'▮▮▮▮▮▮'}</span><span>${open[i]?P[i]*q[0]:''}</span></button>`).join('');
+ [0,1].forEach(t=>{
+  $('t'+t).textContent=names[t];$('s'+t).textContent=sc[t];$('a'+t).textContent=names[t];$('a'+t).disabled=phase!='pick';
+  $('x'+t).innerHTML=[0,1,2].map(i=>`<i class="${i<strike[t]?'on':''}">✖ </i>`).join('');
+  $('p'+t).classList.toggle('act',turn==t&&live);
+ });
+ ['in','send','benar','salah'].forEach(i=>$(i).disabled=!live);
+ $('steal').disabled=phase!='play';$('undo').disabled=!hist.length;$('next').disabled=phase!='done';
+ $('timer').textContent=time;
+}
+function pick(t){if(phase!='pick')return;turn=t;phase='play';time=20;say(`${names[t]} menjawab!`);sfx('bell');draw();$('in').focus()}
+function save(){hist.push(JSON.stringify({sc,open,strike,turn,phase,pot}))}
+function undo(){
+ if(!hist.length)return;({sc,open,strike,turn,phase,pot}=JSON.parse(hist.pop()));
+ time=20;picking=false;say('Penilaian terakhir dibatalkan.');draw();
+}
+function norm(s){
+ return s.toLowerCase().replace(/[−–]/g,'-').replace(/₁/g,'1').replace(/(\d)\.(?=\d{3})/g,'$1')
+ .replace(/(\d+(?:,\d+)?) ?(juta|jt)/g,(m,n)=>n.replace(',','.')*1e6)
+ .replace(/(\d+) ?(ribu|rb)/g,(m,n)=>n*1000)
+ .replace(/rp\.? ?/g,'').replace(/ke-/g,'ke ').replace(/setengah|1\/2/g,'0,5')
+ .replace(/(min|negatif|minus) ?(?=\d)/g,'-').replace(/- +(?=\d)/g,'-').replace(/\s+/g,' ').trim();
+}
+function match(s,key){
+ if(typeof key!='number')return key.test(s);
+ const n=s.match(/-?\d+([.,]\d+)?/g);
+ return !!n&&Number(n.pop().replace(',','.'))===key;
+}
+function check(){
+ if(phase!='play'&&phase!='steal')return;
+ const s=norm($('in').value);if(!s)return;$('in').value='';
+ const A=Q[r][2],i=A.findIndex((a,k)=>!open[k]&&match(s,a[1]));
+ if(i>=0)return correct(i);
+ if(A.some((a,k)=>open[k]&&match(s,a[1])))return say('Jawaban itu sudah terbuka. Coba yang lain!');
+ salah(`“${s}” tidak ada di papan.`);
+}
+function correct(i){
+ save();picking=false;
+ const p=P[i]*Q[r][0];open[i]=1;sc[turn]+=p;sfx('ok');
+ if(phase=='steal'){
+  sc[turn]+=pot;sc[1-turn]-=pot;sfx('clap');
+  return finish(`STEAL berhasil! ${names[turn]} merebut ${pot} poin dan mendapat ${p} poin.`);
+ }
+ pot+=p;time=20;
+ if(open.every(x=>x)){sfx('clap');return finish(`Semua jawaban terbuka! Hebat, ${names[turn]}!`)}
+ say(`Benar! +${p} poin untuk ${names[turn]}.`);draw();
+}
+function salah(why){
+ if(phase!='play'&&phase!='steal')return;
+ save();picking=false;sfx('no');
+ $('bigx').style.display='grid';setTimeout(()=>$('bigx').style.display='none',800);
+ if(phase=='steal')return finish(`STEAL gagal. ${why}`);
+ strike[turn]++;time=20;
+ if(strike[turn]>=3)return toSteal();
+ say(`${why} Kesalahan ${strike[turn]} dari 3.`);draw();
+}
+function toSteal(){
+ turn=1-turn;phase='steal';time=20;sfx('bell');
+ say(`STEAL POINT! ${names[turn]} punya SATU kesempatan merebut ${pot} poin.`);draw();$('in').focus();
+}
+function benar(){picking=true;say('Klik kotak yang sesuai dengan jawaban peserta.')}
+function box(i){
+ if(open[i])return;
+ if(phase=='play'||phase=='steal')return correct(i);
+ if(phase=='done'){open[i]=2;sfx('bell');draw()}
+}
+function finish(t){phase='done';say(t+' Klik kotak tertutup untuk membahas sisa jawaban.');draw()}
+function next(){if(phase!='done')return;if(++r<Q.length)round();else end()}
+function end(){
+ show('end');const max=Math.max(...sc,1);
+ $('win').textContent=sc[0]==sc[1]?'SERI! Kedua tim hebat!':`🎉 PEMENANG: ${names[sc[0]>sc[1]?0:1]} 🎉`;
+ [0,1].forEach(t=>{$('e'+t).textContent=sc[t]+' poin';$('m'+t).textContent=names[t];setTimeout(()=>$('b'+t).style.height=Math.max(0,sc[t])/max*11+'em',100)});
+ sfx('ok');sfx('clap');
+ for(let i=0;i<160;i++){
+  const c=document.createElement('i');c.className='conf';
+  c.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 95% 60%);animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*3}s`;
+  $('stage').append(c);setTimeout(()=>c.remove(),9000);
+ }
+}
+function reset(){
+ phase='';document.querySelectorAll('.conf').forEach(c=>c.remove());
+ [0,1].forEach(t=>$('b'+t).style.height=0);show('setup');
+}
+$('in').addEventListener('keydown',e=>{if(e.key=='Enter')check()});
+setInterval(()=>{
+ if((phase!='play'&&phase!='steal')||paused||picking)return;
+ $('timer').textContent=--time;
+ if(time>0&&time<=5)tone(880,.1);
+ if(time<=0)salah('Waktu habis!');
+},1000);
+</script>
+</body>
+</html>
